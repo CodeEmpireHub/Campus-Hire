@@ -6,18 +6,19 @@ const path = require('path');
 const rateLimit = require('express-rate-limit');
 const fs = require('fs');
 
-// Read .env manually (dotenv@17 compatibility)
-const envPath = path.join(__dirname, '.env');
-if (fs.existsSync(envPath)) {
-    fs.readFileSync(envPath, 'utf8').split('\n').forEach(line => {
-        const eq = line.indexOf('=');
-        if (eq > 0) {
-            process.env[line.substring(0, eq).trim()] = line.substring(eq + 1).trim();
-        }
-    });
+// Load file configuration only when starting the real server. Importing this
+// module in tests never reads .env or connects to a database.
+if (require.main === module) {
+    const envPath = path.join(__dirname, '.env');
+    if (fs.existsSync(envPath)) {
+        fs.readFileSync(envPath, 'utf8').split('\n').forEach(line => {
+            const eq = line.indexOf('=');
+            if (eq > 0) {
+                process.env[line.substring(0, eq).trim()] = line.substring(eq + 1).trim();
+            }
+        });
+    }
 }
-
-connectDB();
 
 const app = express();
 
@@ -128,24 +129,29 @@ app.use((err, req, res, next) => {
     });
 });
 
-// ✅ Handle Uncaught Exceptions
-process.on('uncaughtException', (err) => {
-    console.error('❌ Uncaught Exception:', err);
-    process.exit(1);
-});
+if (require.main === module) {
+    connectDB();
 
-process.on('unhandledRejection', (err) => {
-    console.error('❌ Unhandled Rejection:', err);
-    process.exit(1);
-});
+    // ✅ Handle Uncaught Exceptions
+    process.on('uncaughtException', (err) => {
+        console.error('❌ Uncaught Exception:', err);
+        process.exit(1);
+    });
 
-const PORT = process.env.PORT || 5000;
-const server = app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-});
+    process.on('unhandledRejection', (err) => {
+        console.error('❌ Unhandled Rejection:', err);
+        process.exit(1);
+    });
 
-server.on('error', (err) => {
-    console.error('❌ Server Error:', err);
-});
+    const PORT = process.env.PORT || 5000;
+    const server = app.listen(PORT, () => {
+        console.log(`🚀 Server running on http://localhost:${PORT}`);
+    });
 
-module.exports = server;
+    server.on('error', (err) => {
+        console.error('❌ Server Error:', err);
+    });
+
+}
+
+module.exports = app;
