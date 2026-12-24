@@ -210,7 +210,9 @@ npm run lint
 npm run build
 ```
 
-The backend currently has no configured automated test suite. The next development milestone is integration testing (authentication, role permissions, resume access, eligibility and concurrent duplicate applications), SMTP certificate verification hardening, and deployment configuration. This README does not claim passing automated tests or a production deployment.
+A quality-improvement branch adds automated API regression tests, an isolated MongoDB index test, frontend lint and build checks, and a GitHub Actions workflow. In [pull request #1](https://github.com/CodeEmpireHub/Campus-Hire/pull/1), both CI jobs passed: **21 backend tests, 0 failures**, plus frontend lint and production build. These changes are pending review and merge into `main`; see the pull request for the exact implementation and results.
+
+Remaining milestones: review and merge the tested changes, harden deployment configuration, and publish a demo using synthetic data. No production deployment is claimed.
 
 ---
 
