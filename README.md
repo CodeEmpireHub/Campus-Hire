@@ -1,186 +1,217 @@
-# CampusHire - Campus Placement Portal
+# CampusHire
 
-CampusHire is a full-stack Campus Placement Portal built with the MERN stack (MongoDB, Express, React, Node.js). It helps students discover job opportunities, apply for positions, upload resumes, and track their application status — while admins manage jobs, applications, students, and notifications.
+**Full-stack campus placement and recruitment management portal**
 
-## Tech Stack
+An independent MCA final-semester capstone built with the MERN stack to connect students and college placement administrators. CampusHire manages the recruitment process in one application, from job discovery and eligibility checks to applications, interview scheduling and placement analytics.
 
-**Frontend:** React 19, Vite, React Router, Axios, React Hot Toast, React Icons, Chart.js
+`React 19` · `JavaScript (ES6+)` · `Node.js` · `Express.js` · `MongoDB` · `REST APIs`
 
-**Backend:** Node.js, Express.js, MongoDB (Mongoose), JWT Authentication, bcryptjs, Multer, Nodemailer, Cookie Parser, CORS, Express Rate Limiter
+[Features](#features) · [Architecture](#architecture) · [Code tour](#code-tour) · [Local setup](#local-setup) · [API reference](#api-reference)
 
-## Project Structure
+## Project at a glance
 
+| | |
+| :--- | :--- |
+| **Project type** | Independent MCA final-semester academic capstone |
+| **Users** | Students and placement administrators |
+| **Frontend** | React, Vite, React Router, Context API, Axios, Chart.js |
+| **Backend** | Node.js, Express, REST APIs, JWT, bcrypt, Multer, Nodemailer |
+| **Database** | MongoDB, Mongoose; 5 data models and compound indexes |
+| **Architecture** | Separate frontend and backend, 9 API modules, controller and middleware layers |
+
+## Features
+
+| Student portal | Administrator portal |
+| :--- | :--- |
+| Browse and filter jobs by location, type and eligibility | Create, edit and close job postings |
+| Maintain academic profile and upload a PDF resume | Review and manage student profiles |
+| Apply to eligible jobs and withdraw applications | Shortlist, reject or select applicants |
+| Track application status and interview schedules | Schedule, update and cancel interviews |
+| Receive portal announcements and email updates | Publish notifications and review placement analytics |
+
+### Business logic
+
+- Validates profile completion, job status, application deadline and minimum CGPA before creating an application.
+- Supports server-side job search, filters, sorting and pagination.
+- Prevents duplicate job applications using a compound unique MongoDB index; handles duplicate-key errors with HTTP 409.
+- Links interviews to applications, students and jobs; supports online, offline and telephonic interview details.
+- Aggregates placement data by branch, company, month and CGPA for administrative dashboards.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Student[Student] --> UI[React frontend]
+    Admin[Placement admin] --> UI
+    UI -->|Axios / REST API| API[Express backend]
+    API --> Middleware[JWT and role middleware]
+    Middleware --> Controllers[Business logic / controllers]
+    Controllers --> Models[Mongoose models]
+    Models --> DB[(MongoDB)]
+    Controllers --> Files[Protected PDF storage]
+    Controllers --> Mail[Nodemailer / SMTP]
 ```
-CampusHire-/
+
+**Data models:** User, Job, Application, Interview and Notification. An application references a student and a job; an interview references the application, student and job.
+
+## Security and data integrity
+
+- Password hashing with bcrypt and JWT authentication through HTTP-only cookies (`Secure` in production and `SameSite=Strict`).
+- Server-side role checks for administrative routes, together with frontend protected routes.
+- Authentication and API rate limits, configured CORS and a global error handler.
+- Authenticated resume download with owner/admin authorization, filename validation, PDF signature checks and a 5 MB upload limit.
+- Database-level duplicate application protection with a unique compound index.
+- Environment files and uploaded resumes are excluded from Git by the repository's ignore rules.
+
+These controls are implemented in the source code; the project has not undergone a production security audit.
+
+## Code tour
+
+Start here to understand the implementation rather than reading every file.
+
+| What to review | Source |
+| :--- | :--- |
+| API entry point, route registration and middleware | [server.js](backend/server.js) |
+| Authentication, password reset and role checks | [authController.js](backend/controllers/authController.js), [authMiddleware.js](backend/middleware/authMiddleware.js), [adminMiddleware.js](backend/middleware/adminMiddleware.js) |
+| Eligibility rules and duplicate handling | [applicationController.js](backend/controllers/applicationController.js), [Application.js](backend/models/Application.js) |
+| Search, filters and pagination | [jobController.js](backend/controllers/jobController.js) |
+| Interview scheduling and email workflow | [interviewController.js](backend/controllers/interviewController.js), [emailService.js](backend/services/emailService.js) |
+| Resume authorization and upload validation | [uploadController.js](backend/controllers/uploadController.js), [uploadMiddleware.js](backend/middleware/uploadMiddleware.js) |
+| Aggregation and data visualization | [analyticsController.js](backend/controllers/analyticsController.js), [Analytics.jsx](frontend/src/components/Admin/Analytics.jsx) |
+| Frontend routing, session state and API calls | [App.jsx](frontend/src/App.jsx), [AuthContext.jsx](frontend/src/context/AuthContext.jsx), [axios.js](frontend/src/api/axios.js) |
+
+<details>
+<summary>Repository structure</summary>
+
+```text
+Campus-Hire/
 ├── backend/
-│   ├── config/           # Database connection
-│   ├── controllers/      # Route controllers
-│   ├── middleware/       # Auth, admin, upload middleware
-│   ├── models/           # Mongoose schemas
-│   ├── routes/           # API route definitions
-│   ├── services/         # Email service
-│   ├── uploads/resumes/  # Uploaded resumes (not committed)
-│   ├── seed.js           # Database seeder
-│   ├── server.js         # Express app entry point
-│   ├── .env              # Environment variables (not committed)
-│   └── .gitignore
+│   ├── config/        Database configuration
+│   ├── controllers/   Business logic
+│   ├── middleware/    Authentication, authorization, uploads
+│   ├── models/        MongoDB schemas and indexes
+│   ├── routes/        REST API endpoints
+│   ├── services/      Email delivery
+│   ├── templates/
+│   ├── seed.js
+│   └── server.js
 ├── frontend/
+│   ├── public/
 │   ├── src/
-│   │   ├── api/          # Axios instance
-│   │   ├── components/   # React components
-│   │   └── context/      # Auth context
-│   ├── .env              # Environment variables (not committed)
-│   └── .gitignore
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   └── App.jsx
+│   └── package.json
 └── README.md
 ```
 
-## Environment Variables
+</details>
 
-### Backend (`backend/.env`)
+## Local setup
 
-```env
-PORT=5000
-Mongodb_URI=mongodb://127.0.0.1:27017/HirePlace
-Frontend_URI=http://localhost:5173
-NODE_ENV=development
-JWT_SECRET=your_jwt_secret_key
-```
+### 1. Prerequisites
 
-### Frontend (`frontend/.env`)
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-## Setup & Installation
-
-### Prerequisites
-- Node.js (v18 or higher)
-- MongoDB (running locally or MongoDB Atlas)
-- npm or yarn
-
-### 1. Clone the Repository
+- Node.js 22.12+ and npm
+- A running MongoDB instance
+- Optional SMTP test account for email workflows
 
 ```bash
 git clone https://github.com/CodeEmpireHub/Campus-Hire.git
 cd Campus-Hire
 ```
 
-### 2. Install Dependencies
+### 2. Backend
 
-**Backend:**
 ```bash
 cd backend
-npm install
+npm ci
 ```
 
-**Frontend:**
-```bash
-cd frontend
-npm install
+Create `backend/.env`:
+
+```dotenv
+PORT=5000
+Mongodb_URI=mongodb://127.0.0.1:27017/CampusHireDemo
+Frontend_URI=http://localhost:5173
+NODE_ENV=development
+JWT_SECRET=replace_with_a_long_random_secret
+
+# Optional: configure a test SMTP account to exercise mail delivery.
+# EMAIL_HOST=smtp.example.com
+# EMAIL_PORT=587
+# EMAIL_USER=your_test_account
+# EMAIL_PASS=your_test_password
+# EMAIL_FROM=CampusHire <noreply@example.com>
 ```
 
-### 3. Configure Environment
-
-Create `backend/.env` with your MongoDB connection string and JWT secret.  
-Create `frontend/.env` with your API URL.
-
-### 4. Run the Servers
-
-**Backend** (port 5000):
 ```bash
-cd backend
-npm start          # Production
-npm run dev        # Development (nodemon)
-```
-
-**Frontend** (port 5173):
-```bash
-cd frontend
 npm run dev
 ```
 
-### 5. Seed the Database
+Health endpoint: `http://localhost:5000/health`. It reports the server and database connection status.
 
-After starting the backend, run the seeder:
+### 3. Frontend
+
+Open a second terminal from the repository root.
 
 ```bash
-cd backend
-npm run seed
+cd frontend
+npm ci
 ```
 
-> **Note:** An admin user must exist before seeding. Create one via the registration flow or manually insert an admin into the `users` collection with `role: "admin"`.
+Create `frontend/.env`:
 
-**Admin credentials (if created via setup):**
-- Email: `admin@campushire.com`
-- Password: `admin123`
+```dotenv
+VITE_API_URL=http://localhost:5000/api
+```
 
-## API Endpoints
+```bash
+npm run dev
+```
 
-### Authentication
-| Method | Endpoint | Description | Access |
-|--------|----------|-------------|--------|
-| POST | `/api/auth/signup` | Register user | Public |
-| POST | `/api/auth/login` | Login | Public |
-| POST | `/api/auth/logout` | Logout | Authenticated |
-| GET | `/api/auth/me` | Get current user | Authenticated |
-| POST | `/api/auth/forgot-password` | Password reset link | Public |
-| POST | `/api/auth/reset-password/:token` | Reset password | Public |
+Open `http://localhost:5173`.
 
-### Jobs
-| Method | Endpoint | Description | Access |
-|--------|----------|-------------|--------|
-| GET | `/api/jobs` | List all jobs | Public |
-| POST | `/api/jobs` | Create job | Admin |
+### 4. Explore the demo
 
-### Applications
-| Method | Endpoint | Description | Access |
-|--------|----------|-------------|--------|
-| POST | `/api/applications` | Apply for job | Student |
-| GET | `/api/applications/my` | My applications | Student |
-| GET | `/api/applications` | All applications | Admin |
-| PUT | `/api/applications/:id` | Update status | Admin |
-| DELETE | `/api/applications/:id/withdraw` | Withdraw application | Student |
+1. Register a student using fictional profile information and a sample PDF resume.
+2. To demonstrate administrator features, promote a separate test account to the `admin` role in the **local demo database** using MongoDB Compass or your database administration tool. Public signup creates students, not admins.
+3. Sign in as the test admin and create a job with a future deadline. As the student, submit an eligible application.
+4. Review the application as admin, change its status and schedule an interview. Return to the student dashboard to view the updates.
+5. Optional sample data: `npm run seed` from `backend/` after an admin exists. **The seeder replaces existing jobs and notifications. Only run it against a disposable demo database.** Seeded companies, opportunities and placement figures are demonstration data, not verified live hiring or actual institutional results.
 
-### Resume (Protected)
-| Method | Endpoint | Description | Access |
-|--------|----------|-------------|--------|
-| POST | `/api/upload/resume` | Upload resume | Authenticated |
-| GET | `/api/upload/resume` | Get resume info | Authenticated |
-| GET | `/api/upload/resume/download/:filename` | Download resume | Owner/Admin |
-| DELETE | `/api/upload/resume` | Delete resume | Authenticated |
+No live deployment or hosted demo is claimed. Do not use real student records or production credentials for this walkthrough.
 
-### Notifications
-| Method | Endpoint | Description | Access |
-|--------|----------|-------------|--------|
-| GET | `/api/notifications` | List notifications | Authenticated |
-| POST | `/api/notifications` | Send notification | Admin |
-| DELETE | `/api/notifications/:id` | Delete notification | Admin |
+## API reference
 
-### Admin
-| Method | Endpoint | Description | Access |
-|--------|----------|-------------|--------|
-| GET | `/api/admin/stats` | Dashboard stats | Admin |
-| GET | `/api/admin/students` | All students | Admin |
-| DELETE | `/api/admin/students/:id` | Delete student | Admin |
+All application endpoints below use the `/api` prefix.
 
-## Security Features
+| Module | Representative operations |
+| :--- | :--- |
+| Auth | `POST /auth/signup`, `POST /auth/login`, `GET /auth/me`, logout and password reset |
+| Profile | `GET /profile`, `PUT /profile` |
+| Jobs | `GET /jobs`, `GET /jobs/:id`, admin create, update and delete |
+| Applications | `POST /applications`, `GET /applications/my`, admin status updates and student withdrawal |
+| Interviews | `GET /interviews/my`, admin scheduling, updates, deletion and shortlisted applications |
+| Notifications | `GET /notifications`, admin posting and deletion |
+| Uploads | `POST /upload/resume`, `GET /upload/resume/download/:filename`, resume info and deletion |
+| Admin | `GET /admin/stats`, student management |
+| Analytics | `GET /analytics/overview`, branches, companies, monthly trends and CGPA distribution |
 
-1. **Authentication Security:**
-   - JWT tokens in httpOnly, secure, sameSite=strict cookies
-   - No token/password logging in middleware or controllers
-   - Passwords hashed with bcrypt (salt rounds: 10)
-   - Role-based access control (student vs admin)
+The complete route definitions are in [backend/routes](backend/routes).
 
-2. **Resume Protection:**
-   - `/uploads` directory NOT publicly served
-   - Resumes only via authenticated download endpoint
-   - Access restricted to resume owner or admin
-   - Path traversal prevention (filename sanitization)
-   - PDF content validation (magic bytes check)
-   - 5 MB file size limit
+## Verification and next steps
 
-3. **Data Integrity:**
-   - Unique compound index on `Application(student, job)` prevents duplicate applications
-   - Duplicate applications return HTTP 409
+Frontend commands:
 
+```bash
+cd frontend
+npm run lint
+npm run build
+```
+
+The backend currently has no configured automated test suite. The next development milestone is integration testing (authentication, role permissions, resume access, eligibility and concurrent duplicate applications), SMTP certificate verification hardening, and deployment configuration. This README does not claim passing automated tests or a production deployment.
+
+---
+
+**Built by [CodeEmpireHub](https://github.com/CodeEmpireHub)** · Independent MCA academic project
