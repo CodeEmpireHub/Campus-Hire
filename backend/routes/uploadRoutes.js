@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../middleware/authMiddleware');
-const upload = require('../middleware/uploadMiddleware');
+const { upload } = require('../middleware/uploadMiddleware');
 const {
     uploadResume,
     deleteResume,
-    getResume
+    getResume,
+    downloadResume
 } = require('../controllers/uploadController');
 
 // ✅ Upload Resume
@@ -23,6 +24,14 @@ router.get(
     '/resume',
     authMiddleware,
     getResume
+);
+
+// ✅ Download Resume (Authenticated - owner or admin only)
+// GET /api/upload/resume/download/:filename
+router.get(
+    '/resume/download/:filename',
+    authMiddleware,
+    downloadResume
 );
 
 // ✅ Delete Resume

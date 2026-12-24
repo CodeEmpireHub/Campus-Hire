@@ -16,13 +16,11 @@ const sendTokenResponse = (user, statusCode, message, res) => {
 
     const cookieOptions = {
         httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
         maxAge: 7 * 24 * 60 * 60 * 1000,
-        sameSite: 'lax'
+        path: '/'
     };
-
-    if (process.env.NODE_ENV === 'production') {
-        cookieOptions.secure = true;
-    }
 
     user.password = undefined;
 
@@ -155,6 +153,9 @@ exports.logout = async (req, res) => {
     try {
         res.cookie('token', '', {
             httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            path: '/',
             expires: new Date(0)
         });
 

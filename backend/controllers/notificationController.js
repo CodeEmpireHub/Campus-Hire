@@ -54,10 +54,22 @@ exports.getAllNotifications = async (req, res) => {
     }
 };
 
+const mongoose = require('mongoose');
+
 // ✅ Delete Notification (Admin)
 exports.deleteNotification = async (req, res) => {
     try {
-        const notification = await Notification.findById(req.params.id);
+        const { id } = req.params;
+
+        // Validate ObjectId format
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid notification ID format'
+            });
+        }
+
+        const notification = await Notification.findById(id);
 
         if (!notification) {
             return res.status(404).json({
@@ -66,7 +78,7 @@ exports.deleteNotification = async (req, res) => {
             });
         }
 
-        await Notification.findByIdAndDelete(req.params.id);
+        await Notification.findByIdAndDelete(id);
 
         res.status(200).json({
             success: true,

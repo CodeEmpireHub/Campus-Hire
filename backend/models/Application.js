@@ -39,8 +39,8 @@ const applicationSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// ✅ Index for faster queries
-applicationSchema.index({ student: 1, job: 1 });
+// ✅ Unique compound index - prevents duplicate applications (same student + same job)
+applicationSchema.index({ student: 1, job: 1 }, { unique: true });
 applicationSchema.index({ status: 1 });
 
 module.exports = mongoose.model('Application', applicationSchema);

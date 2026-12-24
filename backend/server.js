@@ -1,12 +1,22 @@
 const express = require('express');
-const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const path = require('path');
 const rateLimit = require('express-rate-limit');
+const fs = require('fs');
 
-dotenv.config();
+// Read .env manually (dotenv@17 compatibility)
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+    fs.readFileSync(envPath, 'utf8').split('\n').forEach(line => {
+        const eq = line.indexOf('=');
+        if (eq > 0) {
+            process.env[line.substring(0, eq).trim()] = line.substring(eq + 1).trim();
+        }
+    });
+}
+
 connectDB();
 
 const app = express();
@@ -22,8 +32,8 @@ app.use(cors({
     credentials: true
 }));
 
-// ✅ Static Files
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// ✅ Static Files - REMOVED: /uploads no longer publicly served
+// Resumes are served only via authenticated download endpoint
 
 // ✅ Rate Limiting
 const authLimiter = rateLimit({

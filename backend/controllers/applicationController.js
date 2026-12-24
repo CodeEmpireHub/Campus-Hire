@@ -61,11 +61,22 @@ exports.applyForJob = async (req, res) => {
             });
         }
 
-        const application = await Application.create({
-            student: studentId,
-            job: jobId,
-            status: 'applied'
-        });
+        try {
+            const application = await Application.create({
+                student: studentId,
+                job: jobId,
+                status: 'applied'
+            });
+        } catch (createError) {
+            // Handle duplicate key error (code 11000) from unique index
+            if (createError.code === 11000) {
+                return res.status(409).json({
+                    success: false,
+                    message: 'You have already applied for this job'
+                });
+            }
+            throw createError;
+        }
 
         // ✅ Safe email - won't crash if fails
         try {

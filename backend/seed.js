@@ -1,10 +1,20 @@
 const mongoose = require('mongoose');
-const dotenv = require('dotenv');
 const Job = require('./models/Job');
 const User = require('./models/User');
 const Notification = require('./models/Notification');
+const fs = require('fs');
+const path = require('path');
 
-dotenv.config();
+// Read .env manually (dotenv@17 compatibility)
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+    fs.readFileSync(envPath, 'utf8').split('\n').forEach(line => {
+        const eq = line.indexOf('=');
+        if (eq > 0) {
+            process.env[line.substring(0, eq).trim()] = line.substring(eq + 1).trim();
+        }
+    });
+}
 
 // ===== 20 Jobs Data =====
 const jobsData = [
