@@ -60,7 +60,7 @@ const Jobs = () => {
                 setFilterOptions(response.data.filters);
             }
 
-        } catch (error) {
+        } catch {
             setJobs([]);
         } finally {
             setLoading(false);

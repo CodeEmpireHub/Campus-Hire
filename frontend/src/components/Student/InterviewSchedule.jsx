@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Navigate } from "react-router-dom";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import API from "../../api/axios";
 import {
     FaCalendarAlt, FaClock, FaVideo, FaMapMarkerAlt,
@@ -21,7 +21,7 @@ const InterviewSchedule = () => {
         try {
             const res = await API.get("/interviews/my");
             setInterviews(res.data.interviews || []);
-        } catch (error) {
+        } catch {
             setInterviews([]);
         } finally {
             setLoading(false);

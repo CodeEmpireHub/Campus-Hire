@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import API from "../../api/axios";
 import toast from "react-hot-toast";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import {
     FaUser, FaEnvelope, FaPhone, FaGraduationCap,
     FaBuilding, FaCalendarAlt, FaMapMarkerAlt,
@@ -52,7 +52,7 @@ const Profile = () => {
                 percentage12th: userData.percentage12th || "",
             });
             setCurrentResume(userData.resume || null);
-        } catch (error) {
+        } catch {
             toast.error("Failed to load profile");
         } finally {
             setLoading(false);
@@ -136,7 +136,7 @@ const Profile = () => {
             await API.delete('/upload/resume');
             toast.success('Resume deleted successfully');
             setCurrentResume(null);
-        } catch (error) {
+        } catch {
             toast.error('Failed to delete resume');
         }
     };

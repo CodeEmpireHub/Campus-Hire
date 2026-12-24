@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Navigate, Link } from "react-router-dom";
 import API from "../../api/axios";
 import toast from "react-hot-toast";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import {
     FaBriefcase, FaMapMarkerAlt, FaCalendarAlt,
     FaMoneyBillWave, FaSearch, FaTimesCircle,
@@ -11,7 +11,7 @@ import {
 import "./MyApplications.css";
 
 const MyApplications = () => {
-    const { isAuthorized, user } = useContext(Context);
+    const { isAuthorized } = useContext(Context);
     const [applications, setApplications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [withdrawing, setWithdrawing] = useState(null);
@@ -22,7 +22,7 @@ const MyApplications = () => {
             try {
                 const response = await API.get("/applications/my");
                 setApplications(response.data.applications);
-            } catch (error) {
+            } catch {
                 setApplications([]);
             } finally {
                 setLoading(false);

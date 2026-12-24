@@ -1,10 +1,7 @@
-import React, { createContext, useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import API from "../api/axios";
 
-// Context Create
-export const Context = createContext({
-    isAuthorized: false,
-});
+import { Context } from "./context";
 
 // Context Provider
 export const ContextProvider = ({ children }) => {
@@ -38,7 +35,7 @@ export const ContextProvider = ({ children }) => {
                     localStorage.removeItem("user");
                     setIsAuthorized(false);
                 }
-            } catch (error) {
+            } catch {
                 // Error (401, 403, etc.)
                 localStorage.removeItem("user");
                 setIsAuthorized(false);

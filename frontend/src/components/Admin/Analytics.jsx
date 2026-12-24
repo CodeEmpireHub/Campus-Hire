@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Navigate } from "react-router-dom";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import API from "../../api/axios";
 import AdminLayout from "./AdminLayout";
 import "./Analytics.css";

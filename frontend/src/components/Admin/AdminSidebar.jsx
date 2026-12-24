@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import API from "../../api/axios";
 import toast from "react-hot-toast";
 import {

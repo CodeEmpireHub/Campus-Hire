@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { Navigate } from "react-router-dom";
 import API from "../../api/axios";
 import toast from "react-hot-toast";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import AdminLayout from "./AdminLayout";
 import {
     FaCalendarAlt, FaClock, FaVideo, FaMapMarkerAlt,
@@ -85,7 +85,7 @@ const InterviewManage = () => {
             const res = await API.put(`/interviews/${id}`, { status });
             toast.success(res.data.message);
             fetchData();
-        } catch (error) {
+        } catch {
             toast.error("Failed to update");
         }
     };
@@ -96,7 +96,7 @@ const InterviewManage = () => {
             await API.delete(`/interviews/${id}`);
             toast.success("Interview deleted");
             fetchData();
-        } catch (error) {
+        } catch {
             toast.error("Failed to delete");
         }
     };

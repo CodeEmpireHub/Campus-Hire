@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import API from "../../api/axios";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import { FaBell, FaCalendarAlt } from "react-icons/fa";
 import "./Notifications.css";
 

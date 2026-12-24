@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import API from "../../api/axios";
 import toast from "react-hot-toast";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import { FaLock } from "react-icons/fa";
 import "./PostJob.css";
 import AdminLayout from "../Admin/AdminLayout";

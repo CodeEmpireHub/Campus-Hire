@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Navigate, Link } from "react-router-dom";
 import API from "../../api/axios";
 import toast from "react-hot-toast";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import AdminLayout from "./AdminLayout";
 import {
     FaEdit, FaTrash, FaPlus, FaMapMarkerAlt,

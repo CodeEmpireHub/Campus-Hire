@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import API from "../../api/axios";
 import {
     FaBriefcase, FaFileAlt, FaUser, FaBell,
