@@ -125,7 +125,7 @@ cd Campus-Hire
 
 ```bash
 cd backend
-npm ci
+npm run dev
 ```
 
 Create `backend/.env`:
@@ -157,7 +157,7 @@ Open a second terminal from the repository root.
 
 ```bash
 cd frontend
-npm ci
+npm run dev
 ```
 
 Create `frontend/.env`:
@@ -206,7 +206,7 @@ Frontend commands:
 
 ```bash
 cd frontend
-npm run lint
+npm run dev
 npm run build
 ```
 
