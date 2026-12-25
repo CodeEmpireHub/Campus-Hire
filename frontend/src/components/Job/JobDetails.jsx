@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import API from "../../api/axios";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import toast from "react-hot-toast";
 import {
     FaArrowLeft, FaMapMarkerAlt, FaMoneyBillWave,
@@ -23,7 +23,7 @@ const JobDetails = () => {
             try {
                 const response = await API.get(`/jobs/${id}`);
                 setJob(response.data.job);
-            } catch (error) {
+            } catch {
                 setJob(null);
             } finally {
                 setLoading(false);

@@ -23,7 +23,7 @@ exports.updateProfile = async (req, res) => {
         const {
             name, phone, dateOfBirth, gender, branch,
             semester, cgpa, batch, collegeName, address,
-            skills, percentage10th, percentage12th, resume,
+            skills, percentage10th, percentage12th,
             profilePhoto
         } = req.body;
 
@@ -31,7 +31,7 @@ exports.updateProfile = async (req, res) => {
         const allowedFields = [
             'name', 'phone', 'dateOfBirth', 'gender', 'branch',
             'semester', 'cgpa', 'batch', 'collegeName', 'address',
-            'skills', 'percentage10th', 'percentage12th', 'resume',
+            'skills', 'percentage10th', 'percentage12th',
             'profilePhoto'
         ];
 

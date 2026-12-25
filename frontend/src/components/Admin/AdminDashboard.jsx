@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect } from "react";
 import { Navigate, Link } from "react-router-dom";
 import API from "../../api/axios";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import AdminLayout from "./AdminLayout";
 import {
     FaUsers, FaBriefcase, FaFileAlt,

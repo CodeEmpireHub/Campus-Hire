@@ -3,18 +3,27 @@ const fs = require('fs');
 const path = require('path');
 const { validatePDFContent, uploadDir } = require('../middleware/uploadMiddleware');
 
-// ✅ Helper: prevent path traversal - ensure filename is safe
-const isSafeFilename = (filename) => {
-    return /^[a-zA-Z0-9_.-]+$/.test(filename) && !filename.includes('..');
-};
+// The generated filename embeds the authenticated uploader's MongoDB ObjectId.
+// Validate the exact basename rather than trusting any URL supplied by a profile.
+function resumeOwnerId(filename) {
+    const match = typeof filename === 'string' && /^resume_([a-f0-9]{24})_\d+\.pdf$/i.exec(filename);
+    return match ? match[1].toLowerCase() : null;
+}
 
-// ✅ Build safe file path
-const getResumeFilePath = (filename) => {
-    if (!isSafeFilename(filename)) {
+// Accept stored protected URLs as well as the legacy uploads path, but only for
+// files whose embedded owner ID matches this user. Never unlink another user's file.
+function ownedResumeFilename(user) {
+    if (!user?.resume || !user?._id) return null;
+    let pathname;
+    try {
+        pathname = new URL(user.resume, 'http://localhost').pathname;
+    } catch {
         return null;
     }
-    return path.join(uploadDir, filename);
-};
+    const match = /^\/(?:api\/upload\/resume\/download|uploads\/resumes)\/([^/]+)$/.exec(pathname);
+    const filename = match?.[1];
+    return resumeOwnerId(filename) === String(user._id).toLowerCase() ? filename : null;
+}
 
 // ✅ Upload Resume
 exports.uploadResume = async (req, res) => {
@@ -44,8 +53,8 @@ exports.uploadResume = async (req, res) => {
         const user = await User.findById(req.user._id);
 
         if (user.resume) {
-            const oldFilename = user.resume.split('/download/')[1];
-            if (oldFilename && isSafeFilename(oldFilename)) {
+            const oldFilename = ownedResumeFilename(user);
+            if (oldFilename) {
                 const oldFilePath = path.join(uploadDir, oldFilename);
                 if (fs.existsSync(oldFilePath)) {
                     fs.unlinkSync(oldFilePath);
@@ -97,8 +106,8 @@ exports.deleteResume = async (req, res) => {
         }
 
         // File delete karo
-        const filename = user.resume.split('/download/')[1];
-        if (filename && isSafeFilename(filename)) {
+        const filename = ownedResumeFilename(user);
+        if (filename) {
             const filePath = path.join(uploadDir, filename);
             if (fs.existsSync(filePath)) {
                 fs.unlinkSync(filePath);
@@ -149,35 +158,30 @@ exports.downloadResume = async (req, res) => {
     try {
         const { filename } = req.params;
 
-        // Prevent path traversal
-        if (!isSafeFilename(filename)) {
+        const ownerId = resumeOwnerId(filename);
+        if (!ownerId) {
             return res.status(400).json({
                 success: false,
                 message: 'Invalid filename'
             });
         }
 
-        const filePath = path.join(uploadDir, filename);
-
-        // Check file exists
-        if (!fs.existsSync(filePath)) {
-            return res.status(404).json({
-                success: false,
-                message: 'Resume file not found'
-            });
-        }
-
-        // Find the user who owns this resume
-        const user = await User.findOne({ resume: { $regex: filename } });
-
-        // Allow access if: user owns the resume, OR user is admin
-        const isOwner = user && user._id.toString() === req.user._id.toString();
+        const isOwner = ownerId === String(req.user._id).toLowerCase();
         const isAdmin = req.user.role === 'admin';
-
         if (!isOwner && !isAdmin) {
             return res.status(403).json({
                 success: false,
                 message: 'Access denied. You can only download your own resume.'
+            });
+        }
+
+        // Ensure the exact uploaded file is still referenced by its real owner.
+        const owner = await User.findById(ownerId);
+        const filePath = path.join(uploadDir, filename);
+        if (ownedResumeFilename(owner) !== filename || !fs.existsSync(filePath)) {
+            return res.status(404).json({
+                success: false,
+                message: 'Resume file not found'
             });
         }
 

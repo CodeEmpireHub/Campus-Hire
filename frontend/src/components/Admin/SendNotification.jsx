@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import API from "../../api/axios";
 import toast from "react-hot-toast";
-import { Context } from "../../context/AuthContext";
+import { Context } from "../../context/context";
 import AdminLayout from "./AdminLayout";
 import { FaBell, FaTrash, FaPaperPlane, FaLock } from "react-icons/fa";
 import "./SendNotification.css";
@@ -56,7 +56,7 @@ const SendNotification = () => {
             const res = await API.delete(`/notifications/${id}`);
             toast.success(res.data.message);
             setNotifications((prev) => prev.filter((n) => n._id !== id));
-        } catch (error) {
+        } catch {
             toast.error("Failed to delete");
         }
     };

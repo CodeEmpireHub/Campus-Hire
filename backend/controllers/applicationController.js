@@ -55,14 +55,15 @@ exports.applyForJob = async (req, res) => {
         });
 
         if (existingApplication) {
-            return res.status(400).json({
+            return res.status(409).json({
                 success: false,
                 message: 'You have already applied for this job'
             });
         }
 
+        let application;
         try {
-            const application = await Application.create({
+            application = await Application.create({
                 student: studentId,
                 job: jobId,
                 status: 'applied'

@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Context } from '../context/AuthContext';
+import { Context } from '../context/context';
 
 const ProtectedRoute = ({ children, adminOnly = false }) => {
     const { isAuthorized, user } = useContext(Context);
